@@ -18,7 +18,15 @@
 //  - finalPositionReached() when a drag reaches the menu's final position;
 //  - outOfBounds(): the flickable is beyond the final position;
 //  - monitorFlick(): a flick that would carry an inactive menu's flickable
-//    past the inactive position is stopped there with animateFlick().
+//    past the inactive position is stopped there with animateFlick();
+//  - a drag that may not open the menu (it began away from the inactive
+//    position, or went from it into the content) sets the menu's
+//    _activationInhibited until it is released: the menu's bounds behaviour
+//    then stays put instead of flipping each frame at the content's end
+//    (the page shook). On a page that fits and has no menu at the other
+//    end, such a drag leaves the content where it rests;
+//  - a flickable resting at the inactive position stays there when the
+//    position moves (a header that grows once loaded).
 // BounceEffect, clean-room: for a view that stops at its bounds, `difference`
 // is how far the pointer has been dragged on past the bound the view rests
 // at; `active` while it is positive.
@@ -62,12 +70,14 @@ signals:
 private slots:
     void update();
     void draggingChanged();
+    void inactivePositionChanged();
 
 private:
     QObject *menu() const { return parent(); }
     qreal menuReal(const char *name) const;
     qreal contentY() const;
     void setActive(bool active);
+    void inhibit();
 
     QPointer<QQuickItem> m_flickable;
     QList<QMetaObject::Connection> m_connections;
@@ -75,6 +85,7 @@ private:
     bool m_permitted = false;
     bool m_atFinal = false;
     qreal m_dragDistance = 0;
+    qreal m_rest = 0; // the last inactive position
 };
 
 class KeelBounceEffect : public QObject

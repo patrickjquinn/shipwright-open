@@ -29,6 +29,10 @@ void KeelPulleyMenuLogic::setFlickable(QQuickItem *flickable)
         m_connections << connect(flickable, SIGNAL(movingChanged()), this, SLOT(update()));
         m_connections << connect(flickable, SIGNAL(draggingChanged()), this, SLOT(draggingChanged()));
     }
+    if (menu() && menu()->metaObject()->indexOfSignal("_inactivePositionChanged()") >= 0) {
+        m_connections << connect(menu(), SIGNAL(_inactivePositionChanged()), this, SLOT(inactivePositionChanged()));
+        m_rest = menuReal("_inactivePosition");
+    }
     emit flickableChanged();
     update();
 }
@@ -69,9 +73,28 @@ bool KeelPulleyMenuLogic::outOfBounds() const
 
 void KeelPulleyMenuLogic::draggingChanged()
 {
-    if (m_flickable && m_flickable->property("dragging").toBool())
+    if (m_flickable && m_flickable->property("dragging").toBool()) {
         m_permitted = menu() && menu()->property("_activationPermitted").toBool();
+        if (!m_permitted)
+            inhibit(); // PulleyMenuBase.qml lets go on release
+    }
     update();
+}
+
+void KeelPulleyMenuLogic::inhibit()
+{
+    m_permitted = false;
+    if (menu() && !menu()->property("_activationInhibited").toBool())
+        menu()->setProperty("_activationInhibited", true);
+}
+
+void KeelPulleyMenuLogic::inactivePositionChanged()
+{
+    const qreal now = menuReal("_inactivePosition");
+    if (m_flickable && menu() && !m_flickable->property("moving").toBool()
+        && !menu()->property("active").toBool() && qAbs(contentY() - m_rest) < 1)
+        m_flickable->setProperty("contentY", now);
+    m_rest = now;
 }
 
 void KeelPulleyMenuLogic::update()
@@ -89,6 +112,16 @@ void KeelPulleyMenuLogic::update()
     const bool dragging = m_flickable->property("dragging").toBool();
     const bool moving = m_flickable->property("moving").toBool();
     const bool active = menu()->property("active").toBool();
+    if (!active && dragging && (m_pullDown ? y - inactive : inactive - y) > 1) {
+        // Dragged from the inactive position into the content.
+        inhibit();
+        const char *other = m_pullDown ? "pushUpMenu" : "pullDownMenu";
+        if (m_flickable->property("contentHeight").toReal() <= m_flickable->height()
+            && !m_flickable->property(other).value<QObject *>()) {
+            m_flickable->setProperty("contentY", inactive); // back before it is drawn
+            return;
+        }
+    }
     if (!active && dragging && m_permitted && d > 0.5)
         setActive(true);
     else if (active && d < 0.5 && !dragging && !moving)
