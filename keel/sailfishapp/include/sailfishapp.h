@@ -29,7 +29,8 @@ namespace SailfishApp {
 SAILFISHAPP_EXPORT QGuiApplication *application(int &argc, char **argv);
 
 // A QQuickView set up the way Silica apps expect: SizeRootObjectToView,
-// translucent (keel-shell shows the ambience behind it).
+// translucent (keel-shell shows the ambience behind it). Its engine's
+// Qt.quit() and Qt.exit() end the application's event loop.
 SAILFISHAPP_EXPORT QQuickView *createView();
 
 // file:// URL of `filename` in the app's data directory,

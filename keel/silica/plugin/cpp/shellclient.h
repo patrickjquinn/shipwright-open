@@ -175,6 +175,9 @@ private:
 
     bool m_direct = false;
     bool m_termInstalled = false;
+    // The app was asked to close (Lipstick's close or SIGTERM): its own
+    // quit then closes its windows.
+    bool m_closeRequested = false;
     int m_contentOrientation = 0;
     QPointer<QWindow> m_coverWindow;
     QList<QPointer<QWindow>> m_appWindows;

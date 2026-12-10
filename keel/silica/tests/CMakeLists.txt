@@ -29,6 +29,13 @@ set_tests_properties(keel_silica_ambience_env PROPERTIES
     ENVIRONMENT "${_keel_test_env};KEEL_AMBIENCE_KEYS=/desktop/jolla/theme/color/highlight:/desktop/jolla/theme/color_scheme:/desktop/sailfish/silica/theme_pixel_ratio;KEEL_AMBIENCE_COLOR_HIGHLIGHT=#0055aa;KEEL_AMBIENCE_COLOR_SCHEME=darkonlight;KEEL_SILICA_THEME_PIXEL_RATIO=2.0;KEEL_THEME_ERROR_COLOR=#ff00ff"
     TIMEOUT 120)
 
+# Direct mode's window close (plugin/cpp/shellclient.cpp), KEEL_DIRECT=1.
+add_test(NAME keel_silica_direct
+    COMMAND ${KEEL_QMLTESTRUNNER} -import "${KEEL_QML_OUTPUT_DIR}"
+            -input "${CMAKE_CURRENT_SOURCE_DIR}/direct")
+set_tests_properties(keel_silica_direct PROPERTIES
+    ENVIRONMENT "${_keel_test_env};KEEL_DIRECT=1" TIMEOUT 60)
+
 # Screen's cutouts and rounded corners (screen.h), from the values the
 # Jolla Phone's dconf has, on a screen of its size.
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/jollaphone-screen.json"

@@ -747,6 +747,7 @@ void ShellClient::onTermSignal()
     const ssize_t ignored = ::read(g_termFds[1], &c, 1);
     Q_UNUSED(ignored)
     qCInfo(lcKeelShell) << "SIGTERM: close requested";
+    m_closeRequested = true;
     emit closeRequested();
     // As keel-shell's grace period: quit even if the app does not.
     QTimer::singleShot(3000, QCoreApplication::instance(), []() { QCoreApplication::exit(0); });
@@ -770,10 +771,13 @@ bool ShellClient::eventFilter(QObject *watched, QEvent *event)
     case QEvent::Close:
         // Lipstick's close (qt_extended_surface.close) on an app window:
         // keep the window, let the app save and quit (ApplicationWindow
-        // quits on closeRequested).
-        if (auto *w = qobject_cast<QWindow *>(watched); w && w->isTopLevel() && !isCoverWindow(w)
-                && w->isVisible()) {
+        // quits on closeRequested). Once only: the app's quit closes its
+        // windows too (QGuiApplication::quit()), and refusing that close
+        // stopped the quit, which then asked to quit again, round and round.
+        if (auto *w = qobject_cast<QWindow *>(watched); w && !m_closeRequested && w->isTopLevel()
+                && !isCoverWindow(w) && w->isVisible()) {
             event->ignore();
+            m_closeRequested = true;
             emit closeRequested();
             return true;
         }

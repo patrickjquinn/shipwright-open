@@ -306,6 +306,12 @@ QQuickView *createView()
     // own data directory, never Keel's or Qt's modules; code that compiles
     // on Qt 6 is never changed. KEEL_QT5COMPAT_SOURCE=0 turns it off.
     KeelQt5Compat::installSourceCompat(view->engine(), {dataDir()});
+    // Qt.quit() and Qt.exit() end the app, whoever runs the event loop:
+    // Keel's ApplicationWindow calls Qt.quit() when the card is closed.
+    QObject::connect(view->engine(), &QQmlEngine::quit, QCoreApplication::instance(),
+                     &QCoreApplication::quit, Qt::QueuedConnection);
+    QObject::connect(view->engine(), &QQmlEngine::exit, QCoreApplication::instance(),
+                     &QCoreApplication::exit, Qt::QueuedConnection);
     warmUpAppQml(view);
     traceFirstFrame();
     return view;
@@ -323,10 +329,8 @@ QUrl pathToMainQml()
 
 int main(int &argc, char **argv)
 {
-    QGuiApplication *app = application(argc, argv);
+    application(argc, argv);
     const std::unique_ptr<QQuickView> view(createView());
-    QObject::connect(view->engine(), &QQmlEngine::quit, app, &QCoreApplication::quit);
-    QObject::connect(view->engine(), &QQmlEngine::exit, app, &QCoreApplication::exit);
     view->setSource(pathToMainQml());
     if (view->status() == QQuickView::Error)
         return 1;
