@@ -44,7 +44,9 @@ enum class WindowMode { Desktop, Direct, Shell };
 // integration, Qt's wl-shell without it), QT_WAYLAND_DISABLE_WINDOWDECORATION=1,
 // QT_ENABLE_HIGHDPI_SCALING=0; removes the Qt 5 session's
 // QMLSCENE_DEVICE=customcontext and QT_WAYLAND_RESIZE_AFTER_SWAP; puts
-// <libdir>/keel/qt5compat first on QML_IMPORT_PATH; sets KEEL_DIRECT=1 for
+// <libdir>/keel/qt5compat first on QML_IMPORT_PATH; serves the keyboard's
+// container link and points FLATPAK_MALIIT_CONTAINER_DBUS at it (the
+// keyboard then turns with the app's content); sets KEEL_DIRECT=1 for
 // Keel's QML modules. Direct mode is chosen when KEEL_DIRECT=1, or on
 // Sailfish OS (/etc/sailfish-release) unless KEEL_DIRECT=0 or KEEL_SHELL=1.
 // Idempotent.
