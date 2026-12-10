@@ -91,6 +91,7 @@ systemctl-user try-restart 'booster-keel@*.service' >/dev/null 2>&1 || :
 %files
 %{_libdir}/libkeel-sailfishapp.so.*
 %{_libdir}/qt6/plugins/wayland-shell-integration/libkeel-wl-shell.so
+%{_libdir}/qt6/plugins/platformthemes/libkeel-theme.so
 %license LICENSES/MIT.txt LICENSES/BSD-3-Clause.txt
 
 %files devel

@@ -41,7 +41,8 @@ enum class WindowMode { Desktop, Direct, Shell };
 // set: QT_QPA_PLATFORM=wayland-egl (also replacing the Sailfish session's
 // Qt 5 default "wayland" when the mode was detected rather than requested),
 // QT_WAYLAND_SHELL_INTEGRATION="keel-wl-shell;wl-shell" (Keel's shell
-// integration, Qt's wl-shell without it), QT_WAYLAND_DISABLE_WINDOWDECORATION=1,
+// integration, Qt's wl-shell without it), QT_QPA_PLATFORMTHEME=keel (Keel's
+// theme: the ambience's colour scheme), QT_WAYLAND_DISABLE_WINDOWDECORATION=1,
 // QT_ENABLE_HIGHDPI_SCALING=0; removes the Qt 5 session's
 // QMLSCENE_DEVICE=customcontext and QT_WAYLAND_RESIZE_AFTER_SWAP; puts
 // <libdir>/keel/qt5compat first on QML_IMPORT_PATH; sets KEEL_DIRECT=1 for

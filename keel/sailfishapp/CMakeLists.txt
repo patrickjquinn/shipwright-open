@@ -48,6 +48,8 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/keel-sailfishapp.pc" DESTINATION ${CM
 
 # Keel's Qt Wayland shell integration for Lipstick (direct mode).
 add_subdirectory(waylandshell)
+# Keel's Qt platform theme: the ambience's colour scheme (direct mode).
+add_subdirectory(platformtheme)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)
