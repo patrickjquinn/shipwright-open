@@ -11,6 +11,8 @@
 // of that touch). A release outside, near where the press was, emits
 // clickedOutside(). cancelTouch() takes the current press away from the item
 // that received it.
+// A stolen press keeps its release stolen even when pressedOutside()
+// disables the area (a menu that closes on it).
 #ifndef KEEL_INVERSEMOUSEAREA_H
 #define KEEL_INVERSEMOUSEAREA_H
 
