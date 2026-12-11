@@ -13,6 +13,8 @@
 #include "keel_silica_native/src/ambience.cxxqt.h"
 #include "keel_silica_native/src/linkparser.cxxqt.h"
 
+#include <QFont>
+#include <QGuiApplication>
 #include <QQmlEngine>
 #include <QQmlExtensionPlugin>
 
@@ -31,6 +33,18 @@ QObject *createAmbience(QQmlEngine *, QJSEngine *)
     if (!shell->ambience().isEmpty())
         apply();
     return ambience;
+}
+
+// The ambience's font as the application font: Silica's labels bind
+// Theme.fontFamily, plain Text items (a Slider's value) use this one.
+void applyFont(const QObject *ambience)
+{
+    const QString family = ambience->property("fontFamily").toString();
+    if (family.isEmpty() || QGuiApplication::font().family() == family)
+        return;
+    QFont font = QGuiApplication::font();
+    font.setFamily(family);
+    QGuiApplication::setFont(font);
 }
 
 QObject *createShell(QQmlEngine *, QJSEngine *)
@@ -62,6 +76,18 @@ public:
         qmlRegisterSingletonType<keel::Ambience>(uri, 1, 0, "Ambience", createAmbience);
         qmlRegisterType<keel::LinkParser>(uri, 1, 0, "LinkParser");
         qmlRegisterSingletonType<keel::ShellClient>(uri, 1, 0, "Shell", createShell);
+    }
+
+    // At import, before the app's items exist: an item keeps the font it
+    // was made with.
+    void initializeEngine(QQmlEngine *engine, const char *uri) override
+    {
+        const int id = qmlTypeId(uri, 1, 0, "Ambience");
+        if (auto *ambience = id >= 0 ? engine->singletonInstance<keel::Ambience *>(id) : nullptr) {
+            applyFont(ambience);
+            QObject::connect(ambience, &keel::Ambience::ambienceChanged, ambience,
+                             [ambience] { applyFont(ambience); });
+        }
     }
 };
 
