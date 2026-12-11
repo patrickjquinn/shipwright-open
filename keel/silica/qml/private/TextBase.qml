@@ -41,6 +41,7 @@
 // Modified by Shipwright for Qt 6: signal handlers in Connections written as functions, and handlers that use signal parameters declare them (3 places).
 // Modified by Shipwright for Qt 6: `Screen.` qualified as `KeelSilica.Screen.` (3 places; Qt Quick's attached Screen shadows Silica's in Qt 6).
 // Modified by Shipwright for Qt 6: the editor regaining active focus stops focusLossTimer, so a loss and refocus within its 1 ms interval no longer clears focus a moment later (lost keystrokes)
+// Modified by Shipwright for Qt 6: the keyboard closed by the user (a swipe down) takes the editor's focus, as Qt 5's input context did and Qt 6's does not, so the next tap on the field opens the keyboard again.
 // Modified by Shipwright for Qt 6: compiled to C++ by qmlcachegen: names qualified with their object's id, `pragma ComponentBehavior: Bound` (its inner components are made only in this file), functions typed `var` (unchanged behaviour).
 
 /*
@@ -950,6 +951,16 @@ TextBaseItem {
                 // (See the comments in focusLossTimer.)
                 focusLossTimer.start()
             }
+        }
+    }
+
+    // Modified by Shipwright for Qt 6: the keyboard closed takes the editor's focus (Qt 5's input
+    // context did it); focusLossTimer then clears the field's, as upstream describes above.
+    Connections {
+        target: Qt.inputMethod
+        function onVisibleChanged(): void {
+            if (!Qt.inputMethod.visible && textBase._editor.activeFocus && textBase.softwareInputPanelEnabled)
+                textBase._editor.focus = false
         }
     }
 
