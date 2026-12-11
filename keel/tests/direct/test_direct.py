@@ -409,7 +409,8 @@ def run(args):
             lambda e: e["ev"] == "buffer" and e["surface"] == main_id and compositor.events.index(e) >= mark,
             args.timeout, "the main window drawn again after it is shown")
         print("ok - main window drawn again when Lipstick shows it")
-        # The cover: Lipstick shows it only with the app in the background,
+        # The cover: Lipstick shows it with the app in the background or when it
+        # asks for it (the swipe home),
         # and Keel draws it only then, when its content changes (keel-wl-shell
         # KeelCoverExposure; on the phone a cover follows its app's state in
         # the switcher). Hidden and shown again, it keeps its surface, so

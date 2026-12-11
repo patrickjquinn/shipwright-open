@@ -30,7 +30,10 @@
 // The cover window (QWindow property keelCover, set by Keel.Shell) is the
 // exception to "always exposed": it counts as exposed only until it has
 // drawn its first frame (Lipstick learns of the cover from its first
-// buffer) and while the app is not active, the only time Lipstick shows it.
+// buffer), while the app is not active, and while Lipstick shows the cover
+// itself (onscreen visibility, as in the swipe home with the app still
+// active: the cover then gets a fresh frame, not the one from its last
+// time in the background).
 // Qt 6's threaded render loop advances animations in step with the
 // display only while exactly one window is exposed; with the cover exposed
 // too it drives them from a plain timer, out of step with the frames, and
@@ -119,6 +122,20 @@ public:
 
     bool exposed() const { return m_exposed; }
 
+    void update()
+    {
+        const bool shown = m_window->window()->property("keelOnscreenVisibility").toInt() != 0;
+        const bool exposed = !m_drawn || shown || QGuiApplication::applicationState() != Qt::ApplicationActive;
+        if (exposed == m_exposed)
+            return;
+        m_exposed = exposed;
+        qCDebug(lcKeelWlShell) << m_window->window() << "cover exposed" << exposed;
+        // An expose with the window's size makes Qt draw a fresh cover for
+        // Lipstick to show; an empty one stops its rendering.
+        QWindowSystemInterface::handleExposeEvent(
+                m_window->window(), exposed ? QRegion(QRect(QPoint(), m_window->geometry().size())) : QRegion());
+    }
+
 public Q_SLOTS:
     void drawn()
     {
@@ -130,19 +147,6 @@ public Q_SLOTS:
     }
 
 private:
-    void update()
-    {
-        const bool exposed = !m_drawn || QGuiApplication::applicationState() != Qt::ApplicationActive;
-        if (exposed == m_exposed)
-            return;
-        m_exposed = exposed;
-        qCDebug(lcKeelWlShell) << m_window->window() << "cover exposed" << exposed;
-        // An expose with the window's size makes Qt draw a fresh cover for
-        // Lipstick to show; an empty one stops its rendering.
-        QWindowSystemInterface::handleExposeEvent(
-                m_window->window(), exposed ? QRegion(QRect(QPoint(), m_window->geometry().size())) : QRegion());
-    }
-
     QWaylandWindow *m_window;
     QMetaObject::Connection m_frameSwapped;
     bool m_drawn = false;
@@ -429,6 +433,8 @@ void KeelShellSurface::setOnscreenVisibility(int visibility)
     // switcher): a fresh frame, as an expose would have asked for.
     if (visibility != 0)
         window->requestUpdate();
+    if (m_cover)
+        m_cover->update();
 }
 
 class KeelShellIntegrationPlugin : public QWaylandShellIntegrationPlugin
