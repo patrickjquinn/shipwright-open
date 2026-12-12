@@ -457,6 +457,17 @@ void ShellClient::onWindowVisibleChanged(bool visible)
         unmapForLipstick(qobject_cast<QWindow *>(sender()));
 }
 
+// exit() does not close windows: hide them, cover first, before they are destroyed.
+void ShellClient::hideWindowsForQuit()
+{
+    if (m_coverWindow)
+        m_coverWindow->hide();
+    for (const QPointer<QWindow> &w : std::as_const(m_appWindows)) {
+        if (w)
+            w->hide();
+    }
+}
+
 // Qt's Wayland client takes a window down (QWaylandWindow::reset(), on hide
 // and on destroy) by destroying its EGL buffers while the last one is still
 // attached, and only then the wl_surface. Lipstick (lipstick-qt5 0.37,
@@ -622,6 +633,7 @@ void ShellClient::startDirect()
     if (!app)
         return;
     app->installEventFilter(this);
+    connect(app, &QCoreApplication::aboutToQuit, this, &ShellClient::hideWindowsForQuit);
     connect(app, &QGuiApplication::applicationStateChanged, this, &ShellClient::updateDirectActive);
     connect(app, &QGuiApplication::primaryScreenChanged, this, &ShellClient::trackScreen);
     connect(app, &QGuiApplication::focusWindowChanged, this, &ShellClient::applyContentOrientation);
@@ -747,6 +759,7 @@ void ShellClient::onTermSignal()
     const ssize_t ignored = ::read(g_termFds[1], &c, 1);
     Q_UNUSED(ignored)
     qCInfo(lcKeelShell) << "SIGTERM: close requested";
+    m_closeRequested = true;
     emit closeRequested();
     // As keel-shell's grace period: quit even if the app does not.
     QTimer::singleShot(3000, QCoreApplication::instance(), []() { QCoreApplication::exit(0); });
@@ -770,10 +783,13 @@ bool ShellClient::eventFilter(QObject *watched, QEvent *event)
     case QEvent::Close:
         // Lipstick's close (qt_extended_surface.close) on an app window:
         // keep the window, let the app save and quit (ApplicationWindow
-        // quits on closeRequested).
-        if (auto *w = qobject_cast<QWindow *>(watched); w && w->isTopLevel() && !isCoverWindow(w)
-                && w->isVisible()) {
+        // quits on closeRequested). Once only: the app's quit closes its
+        // windows too (QGuiApplication::quit()), and refusing that close
+        // stopped the quit, which then asked to quit again, round and round.
+        if (auto *w = qobject_cast<QWindow *>(watched); w && !m_closeRequested && w->isTopLevel()
+                && !isCoverWindow(w) && w->isVisible()) {
             event->ignore();
+            m_closeRequested = true;
             emit closeRequested();
             return true;
         }

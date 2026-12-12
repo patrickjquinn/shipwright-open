@@ -25,6 +25,7 @@ private slots:
     void createView();
     void mainRunsTheApp();
     void mainFailsWithoutQml();
+    void quitEndsOwnLoop();
     void headlessForKeelActions();
 };
 
@@ -131,6 +132,24 @@ void tst_SailfishApp::mainFailsWithoutQml()
     p.start(QStringLiteral(KEEL_PROBE), {});
     QVERIFY(p.waitForFinished(30000));
     QCOMPARE(p.exitCode(), 1);
+}
+
+// Qt.quit() ends an app that runs its own event loop on createView()'s view
+// (the card's close calls it).
+void tst_SailfishApp::quitEndsOwnLoop()
+{
+    QProcess p;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("KEEL_SAILFISHAPP_DATADIR"), QStringLiteral(KEEL_TEST_DATA));
+    env.insert(QStringLiteral("KEEL_PROBE_OWN_LOOP"), QStringLiteral("1"));
+    p.setProcessEnvironment(env);
+    p.start(QStringLiteral(KEEL_PROBE), {});
+    const bool finished = p.waitForFinished(10000);
+    if (!finished)
+        p.kill();
+    QVERIFY(finished);
+    QCOMPARE(p.exitStatus(), QProcess::NormalExit);
+    QCOMPARE(p.exitCode(), 0);
 }
 
 // Keel Actions' D-Bus activation (ADR-0018): no window is shown.
