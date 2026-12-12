@@ -198,6 +198,7 @@ void KeelPalette::setEngine(QQmlEngine *engine)
         return;
     m_engine = engine;
     m_ambience = nullptr;
+    m_hadAmbience = false;
     m_cache = nullptr;
     disconnect(m_ambienceConnection);
     if (ambience())
@@ -209,14 +210,18 @@ void KeelPalette::setEngine(QQmlEngine *engine)
 
 QObject *KeelPalette::ambience() const
 {
-    if (!m_ambience && m_engine) {
+    // The singleton dies only with its engine: once it is gone, asking again would create
+    // one in an engine half destroyed (a crash when an app closes).
+    if (!m_ambience && m_engine && !m_hadAmbience) {
         static int id = -1;
         if (id < 0)
             id = qmlTypeId("Keel", 1, 0, "Ambience");
         if (id >= 0)
             m_ambience = m_engine->singletonInstance<QObject *>(id);
-        if (m_ambience)
+        if (m_ambience) {
+            m_hadAmbience = true;
             m_cache = AmbienceCache::of(m_ambience);
+        }
     }
     return m_ambience;
 }

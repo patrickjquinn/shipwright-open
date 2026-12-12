@@ -130,6 +130,8 @@ private:
     QPointer<KeelPalette> m_parent;
     QPointer<QQmlEngine> m_engine;
     mutable QPointer<QObject> m_ambience;
+    // The engine gave its Ambience once: if it is gone now, the engine is closing.
+    mutable bool m_hadAmbience = false;
     // The engine's shared ambience colours (palette.cpp).
     mutable QPointer<QObject> m_cache;
     // Set while completing: changes are announced once, if any.
