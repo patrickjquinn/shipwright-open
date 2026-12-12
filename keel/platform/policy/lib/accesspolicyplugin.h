@@ -11,11 +11,12 @@
 #define SAILFISH_ACCESSPOLICYPLUGIN_H
 
 #include <QObject>
+#include <policytypes.h>
 #include <QVariant>
 
 namespace Sailfish {
 
-class Q_DECL_EXPORT AccessPolicyPlugin : public QObject
+class SAILFISHPOLICY_EXPORT AccessPolicyPlugin : public QObject
 {
     Q_OBJECT
 public:

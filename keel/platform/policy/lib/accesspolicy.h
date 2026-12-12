@@ -21,12 +21,13 @@
 #define SAILFISH_ACCESSPOLICY_H
 
 #include <QObject>
+#include <policytypes.h>
 
 namespace Sailfish {
 
 class AccessPolicyPrivate;
 
-class Q_DECL_EXPORT AccessPolicy : public QObject
+class SAILFISHPOLICY_EXPORT AccessPolicy : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool cameraEnabled READ cameraEnabled NOTIFY cameraEnabledChanged)

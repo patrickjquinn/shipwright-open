@@ -23,7 +23,7 @@ set_target_properties(sailfishpolicy-qt6 PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 # Sailfish's Qt 5 access policy plugin; while it is installed Keel reports
 # every policy as unknown.
-target_compile_definitions(sailfishpolicy-qt6 PRIVATE
+target_compile_definitions(sailfishpolicy-qt6 PRIVATE SAILFISHPOLICY_LIBRARY
     KEEL_POLICY_PLUGIN_PATH="${CMAKE_INSTALL_FULL_LIBDIR}/libsailfishpolicy/plugin/libsailfishpolicyplugin.so")
 target_include_directories(sailfishpolicy-qt6 PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/lib>"

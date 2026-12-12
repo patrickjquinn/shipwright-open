@@ -23,7 +23,7 @@ namespace Sailfish {
 
 class PolicyValuePrivate;
 
-class Q_DECL_EXPORT PolicyValue : public QObject
+class SAILFISHPOLICY_EXPORT PolicyValue : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(int policyType READ policyType WRITE setPolicyType NOTIFY policyTypeChanged)
