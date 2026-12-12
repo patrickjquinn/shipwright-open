@@ -7,6 +7,7 @@
 #include <QGuiApplication>
 #include <QQmlEngine>
 #include <QScreen>
+#include <QStyleHints>
 #include <QtMath>
 
 KeelTheme::KeelTheme(QQmlEngine *engine, QObject *parent)
@@ -100,6 +101,15 @@ void KeelTheme::update()
             QMetaObject::invokeMethod(a, "scaledFontSize", Q_RETURN_ARG(int, size),
                                       Q_ARG(int, bases[slot]), Q_ARG(int, slot));
         set(m_fontSizes[slot], size);
+    }
+
+    // Qt's colour scheme follows the ambience (Keel's platform theme
+    // reports it): QtWebEngine's prefers-color-scheme and Qt.styleHints.
+    if (m_ambience) {
+        const Qt::ColorScheme scheme = m_colorScheme == DarkOnLight ? Qt::ColorScheme::Light
+                                                                    : Qt::ColorScheme::Dark;
+        if (QStyleHints *hints = QGuiApplication::styleHints(); hints->colorScheme() != scheme)
+            hints->setColorScheme(scheme);
     }
 
     if (changed)

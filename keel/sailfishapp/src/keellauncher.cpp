@@ -159,6 +159,10 @@ WindowMode prepareEnvironment()
     // speaks it the way Qt 5 did; Qt's wl-shell is the fallback when the
     // plugin is missing (Qt tries the names in order).
     setDefault("QT_WAYLAND_SHELL_INTEGRATION", "keel-wl-shell;wl-shell");
+    // Qt's generic theme reports no colour scheme, so web pages are light on
+    // a dark ambience; Keel's theme (keel/sailfishapp/platformtheme) reports
+    // the one Sailfish.Silica's Theme asks for, the ambience's.
+    setDefault("QT_QPA_PLATFORMTHEME", "keel");
     // wl_shell has no server-side decorations; Qt would draw its own frame.
     setDefault("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1");
     // Silica sizes are device pixels times Theme.pixelRatio.
