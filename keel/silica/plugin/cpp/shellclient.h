@@ -171,6 +171,7 @@ private:
     void linkCover(QWindow *window);
     void installTermHandler();
     static void unmapForLipstick(QWindow *window);
+    void hideWindowsForQuit();
     void onTermSignal();
 
     bool m_direct = false;

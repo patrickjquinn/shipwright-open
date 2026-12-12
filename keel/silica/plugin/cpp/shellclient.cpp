@@ -457,6 +457,17 @@ void ShellClient::onWindowVisibleChanged(bool visible)
         unmapForLipstick(qobject_cast<QWindow *>(sender()));
 }
 
+// exit() does not close windows: hide them, cover first, before they are destroyed.
+void ShellClient::hideWindowsForQuit()
+{
+    if (m_coverWindow)
+        m_coverWindow->hide();
+    for (const QPointer<QWindow> &w : std::as_const(m_appWindows)) {
+        if (w)
+            w->hide();
+    }
+}
+
 // Qt's Wayland client takes a window down (QWaylandWindow::reset(), on hide
 // and on destroy) by destroying its EGL buffers while the last one is still
 // attached, and only then the wl_surface. Lipstick (lipstick-qt5 0.37,
@@ -622,6 +633,7 @@ void ShellClient::startDirect()
     if (!app)
         return;
     app->installEventFilter(this);
+    connect(app, &QCoreApplication::aboutToQuit, this, &ShellClient::hideWindowsForQuit);
     connect(app, &QGuiApplication::applicationStateChanged, this, &ShellClient::updateDirectActive);
     connect(app, &QGuiApplication::primaryScreenChanged, this, &ShellClient::trackScreen);
     connect(app, &QGuiApplication::focusWindowChanged, this, &ShellClient::applyContentOrientation);
