@@ -15,7 +15,8 @@
 //   `cursorRectangle` of the attachee (item coordinates) visible in the
 //   nearest ancestor Flickable, inside `topMargin`/`bottomMargin` (or
 //   `leftMargin`/`rightMargin`), whenever it or the geometry changes and on
-//   fixup(); `keepVisible` (default true) enables it; `animated` scrolls
+//   fixup(); an attachee that never sets `cursorRectangle` keeps all of
+//   itself visible (ContextMenu: an open menu scrolls into sight); `keepVisible` (default true) enables it; `animated` scrolls
 //   with an animation; with `restorePosition` the flickable returns to where
 //   it was when keepVisible goes false. `modal` is accepted (Keel's
 //   flickables never scroll other content away under a modal item).
@@ -156,6 +157,7 @@ private:
     Qt::Orientation m_orientation;
     QRectF m_rect;
     bool m_rectSet = false;
+    bool m_rectAssigned = false; // cursorRectangle set, even to undefined
     bool m_keepVisible = true;
     bool m_animated = true;
     bool m_modal = false;

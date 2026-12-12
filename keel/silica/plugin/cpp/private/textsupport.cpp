@@ -160,6 +160,7 @@ void KeelAutoScrollAttached::setCursorRectangle(const QVariant &rect)
 {
     const bool set = rect.isValid() && !rect.isNull() && rect.canConvert<QRectF>();
     const QRectF r = set ? rect.toRectF() : QRectF();
+    m_rectAssigned = true;
     if (set == m_rectSet && r == m_rect)
         return;
     m_rectSet = set;
@@ -190,13 +191,13 @@ void KeelAutoScrollAttached::scheduleFixup()
 
 void KeelAutoScrollAttached::fixup()
 {
-    if (!m_item || !m_rectSet || !m_keepVisible)
+    if (!m_item || (!m_rectSet && m_rectAssigned) || !m_keepVisible)
         return;
     QQuickItem *flick = findFlickable();
     if (!flick || !flick->isVisible())
         return;
     const bool vertical = m_orientation == Qt::Vertical;
-    const QRectF r = m_item->mapRectToItem(flick, m_rect);
+    const QRectF r = m_item->mapRectToItem(flick, m_rectSet ? m_rect : QRectF(0, 0, m_item->width(), m_item->height()));
     const char *prop = vertical ? "contentY" : "contentX";
     const qreal pos = flick->property(prop).toReal();
     const qreal viewSize = vertical ? flick->height() : flick->width();

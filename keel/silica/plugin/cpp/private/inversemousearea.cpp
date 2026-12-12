@@ -42,6 +42,11 @@ void KeelInverseMouseArea::itemChange(ItemChange change, const ItemChangeData &d
 void KeelInverseMouseArea::updateFilter()
 {
     QQuickWindow *w = (isEnabled() && isVisible()) ? window() : nullptr;
+    // Disabled by its own pressedOutside() (a menu that closes): the stolen
+    // press keeps its release too, or that release reaches the item under
+    // it (a ComboBox opened its menu again). The filter goes after it.
+    if (!w && m_stealing && m_window)
+        return;
     if (w == m_window)
         return;
     if (m_window)
@@ -85,7 +90,7 @@ void KeelInverseMouseArea::cancelTouch()
 
 bool KeelInverseMouseArea::handlePress(const QPointF &scenePos)
 {
-    if (!outside(scenePos))
+    if (!isEnabled() || !isVisible() || !outside(scenePos))
         return false;
     m_pressPos = scenePos;
     setPressed(true);
@@ -102,8 +107,9 @@ bool KeelInverseMouseArea::handleRelease(const QPointF &scenePos)
     m_stealing = false;
     setPressed(false);
     const qreal threshold = QGuiApplication::styleHints()->startDragDistance();
-    if (outside(scenePos) && (scenePos - m_pressPos).manhattanLength() < 2 * threshold)
+    if (isEnabled() && outside(scenePos) && (scenePos - m_pressPos).manhattanLength() < 2 * threshold)
         emit clickedOutside();
+    updateFilter();
     return stolen;
 }
 
@@ -132,6 +138,7 @@ bool KeelInverseMouseArea::eventFilter(QObject *watched, QEvent *event)
     case QEvent::TouchCancel:
         m_stealing = false;
         setPressed(false);
+        updateFilter();
         return false;
     default:
         return false;
