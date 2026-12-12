@@ -52,6 +52,15 @@ enum PolicyType {
 
 #ifdef __cplusplus
 } // namespace Sailfish::PolicyTypes
+
+// Exported by the library, imported by its users: with a Qt built for protected
+// visibility the two differ, and a user that exports them cannot link.
+#include <QtGlobal>
+#ifdef SAILFISHPOLICY_LIBRARY
+#  define SAILFISHPOLICY_EXPORT Q_DECL_EXPORT
+#else
+#  define SAILFISHPOLICY_EXPORT Q_DECL_IMPORT
+#endif
 #endif
 
 #endif // SAILFISH_POLICYTYPES_H
