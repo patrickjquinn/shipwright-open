@@ -189,6 +189,16 @@ WindowMode prepareEnvironment()
         if (!current.split(':').contains(compat))
             qputenv("QML_IMPORT_PATH", current.isEmpty() ? compat : compat + ':' + current);
     }
+    // The keyboard's container link (keyboardlink.cpp), before the
+    // application makes the keyboard's plugin; keel-shell sets its own.
+    if (!envSet("FLATPAK_MALIIT_CONTAINER_DBUS")) {
+        QByteArray runtime = qgetenv("XDG_RUNTIME_DIR");
+        if (runtime.isEmpty())
+            runtime = "/tmp";
+        const QString address = detail::serveKeyboardLink(runtime + "/keel-keyboard-" + QByteArray::number(::getpid()));
+        if (!address.isEmpty())
+            qputenv("FLATPAK_MALIIT_CONTAINER_DBUS", address.toLocal8Bit());
+    }
     ::setenv("KEEL_DIRECT", "1", 1);
     return WindowMode::Direct;
 }
@@ -300,7 +310,9 @@ QGuiApplication *createApplication()
     prepareEnvironment();
     detail::prepareApplicationDefaults();
     g_boosterApp = true;
-    return new QGuiApplication(g_boosterArgc, g_boosterArgv);
+    auto *app = new QGuiApplication(g_boosterArgc, g_boosterArgv);
+    detail::followKeyboardState();
+    return app;
 }
 
 void setView(QQuickView *view)

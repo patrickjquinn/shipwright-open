@@ -160,6 +160,7 @@ QGuiApplication *application(int &argc, char **argv)
         // gets English plurals; its own catalogs, installed later, come first.
         Keel::detail::installEnglishPlurals(existing);
         releaseWindowsAtQuit(existing);
+        Keel::detail::followKeyboardState();
         return existing;
     }
     // Direct mode on Sailfish (or keel-shell, or a desktop window).
@@ -170,6 +171,7 @@ QGuiApplication *application(int &argc, char **argv)
         QCoreApplication::setApplicationName(QFileInfo(QString::fromLocal8Bit(argv[0])).fileName());
     Keel::detail::installTranslations(app);
     releaseWindowsAtQuit(app);
+    Keel::detail::followKeyboardState();
     return app;
 }
 

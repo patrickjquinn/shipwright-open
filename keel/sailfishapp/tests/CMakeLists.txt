@@ -33,3 +33,10 @@ add_test(NAME keel_sailfishapp_pkgconfig
         -DPC_FILE=${CMAKE_CURRENT_BINARY_DIR}/../sailfishapp.pc
         -DEXPECT_LIB=keel-sailfishapp
         -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pc.cmake)
+
+# The keyboard link (src/keyboardlink.cpp), built in: its functions are internal.
+qt_add_executable(tst_keyboardlink tst_keyboardlink.cpp ../src/keyboardlink.cpp)
+target_include_directories(tst_keyboardlink PRIVATE ../src)
+target_link_libraries(tst_keyboardlink PRIVATE Qt6::Gui Qt6::DBus Qt6::Test)
+add_test(NAME keel_keyboardlink COMMAND tst_keyboardlink)
+set_tests_properties(keel_keyboardlink PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)

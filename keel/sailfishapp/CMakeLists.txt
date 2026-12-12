@@ -13,7 +13,7 @@ set(KEEL_SAILFISHAPP_SHARE_DIR "${CMAKE_INSTALL_FULL_DATADIR}" CACHE PATH
     "Parent of the per-app data directories that SailfishApp::pathTo() resolves into")
 
 add_library(keel-sailfishapp SHARED src/sailfishapp.cpp include/sailfishapp.h
-    src/keellauncher.cpp src/keellauncher_p.h include/keellauncher.h)
+    src/keellauncher.cpp src/keellauncher_p.h include/keellauncher.h src/keyboardlink.cpp)
 set_target_properties(keel-sailfishapp PROPERTIES
     VERSION 1.0.0 SOVERSION 1
     # Installed as Keel::SailfishApp, the name keel/README.md documents.
